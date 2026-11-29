@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}註冊 ─ {{ settings.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container auth-wrap">
+  <div class="card auth-card">
+    <h1>註冊帳戶</h1>
+    <p class="muted">免費註冊，即可收藏車輛及刊登放盤。</p>
+
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+    <form method="post" action="/register" class="stack">
+      <input type="hidden" name="next" value="{{ next }}">
+      <label>
+        <span>稱呼</span>
+        <input type="text" name="name" value="{{ form.name or '' }}" maxlength="80" required autocomplete="name">
+      </label>
+      <label>
+        <span>電郵</span>
+        <input type="email" name="email" value="{{ form.email or '' }}" required autocomplete="email">
+      </label>
+      <label>
+        <span>電話（選填，用於 WhatsApp 聯絡）</span>
+        <input type="tel" name="phone" value="{{ form.phone or '' }}" maxlength="40" placeholder="9123 4567" autocomplete="tel">
+      </label>
+      <label>
+        <span>密碼（至少 8 個字元）</span>
+        <input type="password" name="password" minlength="8" required autocomplete="new-password">
+      </label>
+      <label>
+        <span>確認密碼</span>
+        <input type="password" name="password2" minlength="8" required autocomplete="new-password">
+      </label>
+      <button class="btn btn-primary btn-block" type="submit">註冊</button>
+    </form>
+
+    <p class="auth-switch">已有帳戶？<a href="/login?next={{ next | urlencode }}">立即登入</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}管理後台 ─ {{ settings.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-head">
+    <div>
+      <h1>管理後台</h1>
+      <p class="muted">審核新刊登、下架違規內容。</p>
+    </div>
+  </div>
+
+  <nav class="admin-tabs">
+    {% for key, label in status_labels.items() %}
+      <a class="admin-tab {% if current_status == key %}active{% endif %}" href="/admin?status={{ key }}">
+        {{ label }} <em>{{ counts[key] }}</em>
+      </a>
+    {% endfor %}
+  </nav>
+
+  {% if cars %}
+  <div class="admin-list">
+    {% for car in cars %}
+    <article class="admin-row card">
+      <a class="listing-thumb" href="/cars/{{ car.id }}">
+        {% if car.images %}
+          <img src="/uploads/{{ car.images[0].filename }}" alt="{{ car.title }}">
+        {% else %}
+          <div class="no-image">暫無圖片</div>
+        {% endif %}
+      </a>
+
+      <div class="admin-info">
+        <div class="listing-title">
+          <a href="/cars/{{ car.id }}">{{ car.title }}</a>
+          <span class="status-pill status-{{ car.status }}">{{ status_labels[car.status] }}</span>
+        </div>
+        <p class="muted">
+          {{ car.brand }} · {{ car.year }} 年 · {{ car.mileage | comma }} km · {{ car.district }}
+        </p>
+        <p class="car-price">{{ car.price | hkd }}</p>
+        <p class="muted small">
+          賣家：{{ car.owner.name }}（{{ car.owner.email }}）
+          {% if car.owner.phone %} · {{ car.owner.phone }}{% endif %}
+          · 提交於 {{ car.created_at.strftime("%Y-%m-%d %H:%M") }}
+        </p>
+        {% if car.reject_reason %}
+          <p class="reject-reason">上次拒絕原因：{{ car.reject_reason }}</p>
+        {% endif %}
+      </div>
+
+      <div class="admin-actions">
+        {% if car.status != "active" %}
+        <form method="post" action="/admin/{{ car.id }}/approve">
+          <button class="btn btn-primary btn-sm" type="submit">通過上架</button>
+        </form>
+        {% endif %}
+
+        {% if car.status == "active" %}
+        <form method="post" action="/admin/{{ car.id }}/unlist">
+          <button class="btn btn-ghost btn-sm" type="submit">下架</button>
+        </form>
+        {% endif %}
+
+        {% if car.status == "pending" %}
+        <form method="post" action="/admin/{{ car.id }}/reject" class="reject-form">
+          <input type="text" name="reason" maxlength="500" placeholder="拒絕原因" required>
+          <button class="btn btn-danger btn-sm" type="submit">拒絕</button>
+        </form>
+        {% endif %}
+
+        <form method="post" action="/admin/{{ car.id }}/delete" data-confirm="確定永久刪除「{{ car.title }}」？">
+          <button class="btn btn-danger btn-sm" type="submit">刪除</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>這個分類目前沒有刊登。</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

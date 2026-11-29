@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}我的刊登 ─ {{ settings.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-head">
+    <div>
+      <h1>我的刊登</h1>
+      <p class="muted">管理你放售中的車輛，修改後需要重新審核。</p>
+    </div>
+    <a class="btn btn-primary" href="/sell">＋ 新放盤</a>
+  </div>
+
+  {% if cars %}
+  <div class="listing-list">
+    {% for car in cars %}
+    <article class="listing-row card">
+      <a class="listing-thumb" href="/cars/{{ car.id }}">
+        {% if car.images %}
+          <img src="/uploads/{{ car.images[0].filename }}" alt="{{ car.title }}">
+        {% else %}
+          <div class="no-image">暫無圖片</div>
+        {% endif %}
+      </a>
+      <div class="listing-info">
+        <div class="listing-title">
+          <a href="/cars/{{ car.id }}">{{ car.title }}</a>
+          <span class="status-pill status-{{ car.status }}">{{ STATUS_LABELS[car.status] }}</span>
+        </div>
+        <p class="muted">{{ car.year }} 年 · {{ car.mileage | comma }} km · {{ car.district }}</p>
+        <p class="car-price">{{ car.price | hkd }}</p>
+        {% if car.status == "rejected" and car.reject_reason %}
+          <p class="reject-reason">拒絕原因：{{ car.reject_reason }}</p>
+        {% endif %}
+        <p class="muted small">更新於 {{ car.updated_at.strftime("%Y-%m-%d %H:%M") }} · 瀏覽 {{ car.views }} 次</p>
+      </div>
+      <div class="listing-actions">
+        <a class="btn btn-ghost btn-sm" href="/my/{{ car.id }}/edit">編輯</a>
+        {% if car.status != "sold" %}
+        <form method="post" action="/my/{{ car.id }}/sold">
+          <button class="btn btn-ghost btn-sm" type="submit">標記已售</button>
+        </form>
+        {% endif %}
+        <form method="post" action="/my/{{ car.id }}/delete" data-confirm="確定刪除「{{ car.title }}」？">
+          <button class="btn btn-danger btn-sm" type="submit">刪除</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>你仲未有任何刊登。</p>
+    <a class="btn btn-primary" href="/sell">立即放盤</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

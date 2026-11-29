@@ -1,0 +1,34 @@
+databases:
+  - name: edcar-db
+    databaseName: edcar
+    user: edcar
+    plan: free
+
+services:
+  - type: web
+    name: edcar
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    preDeployCommand: python scripts/seed.py
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: edcar-db
+          property: connectionString
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_HTTPS_ONLY
+        value: true
+      - key: ADMIN_EMAIL
+        value: admin@edcar.local
+      - key: ADMIN_PASSWORD
+        generateValue: true
+    disks:
+      - name: edcar-images
+        mountPath: /var/data
+        sizeGB: 1

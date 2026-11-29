@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% from "partials/car_card.html" import car_card %}
+{% block title %}{{ car.title }} ─ {{ settings.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <nav class="breadcrumb">
+    <a href="/">首頁</a><span>/</span>
+    <a href="/cars">搵車</a><span>/</span>
+    <span>{{ car.title }}</span>
+  </nav>
+
+  {% if car.status != "active" %}
+  <div class="status-banner status-{{ car.status }}">
+    <strong>{{ STATUS_LABELS[car.status] }}</strong>
+    {% if car.status == "pending" %}
+      <span>此刊登正在等待管理員審核，目前只有你和管理員可以看到。</span>
+    {% elif car.status == "rejected" %}
+      <span>拒絕原因：{{ car.reject_reason or "未提供" }}</span>
+    {% elif car.status == "sold" %}
+      <span>此車輛已售出。</span>
+    {% elif car.status == "unlisted" %}
+      <span>此刊登已被管理員下架。</span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="detail-layout">
+    <div class="gallery">
+      <div class="gallery-main">
+        {% if car.images %}
+          <img id="galleryMain" src="/uploads/{{ car.images[0].filename }}" alt="{{ car.title }}">
+        {% else %}
+          <div class="no-image">暫無圖片</div>
+        {% endif %}
+      </div>
+      {% if car.images | length > 1 %}
+      <div class="gallery-thumbs">
+        {% for img in car.images %}
+        <button type="button" class="thumb {% if loop.first %}active{% endif %}" data-src="/uploads/{{ img.filename }}" aria-label="查看第 {{ loop.index }} 張圖片">
+          <img src="/uploads/{{ img.filename }}" alt="車輛圖片 {{ loop.index }}">
+        </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <aside class="detail-side">
+      <p class="detail-price">{{ car.price | hkd }}</p>
+      <h1>{{ car.title }}</h1>
+      <p class="detail-meta">{{ car.year }} 年 · {{ car.mileage | comma }} km · {{ car.district }}</p>
+
+      <dl class="specs">
+        <div><dt>品牌</dt><dd>{{ car.brand }}</dd></div>
+        <div><dt>車型</dt><dd>{{ car.model }}</dd></div>
+        <div><dt>年份</dt><dd>{{ car.year }}</dd></div>
+        <div><dt>里數</dt><dd>{{ car.mileage | comma }} km</dd></div>
+        <div><dt>排氣量</dt><dd>{% if car.engine_cc %}約 {{ car.engine_cc }} cc{% else %}電動{% endif %}</dd></div>
+        <div><dt>波箱</dt><dd>{{ car.transmission }}</dd></div>
+        <div><dt>車身</dt><dd>{{ car.body_type }}</dd></div>
+        <div><dt>地區</dt><dd>{{ car.district }}</dd></div>
+      </dl>
+
+      <div class="detail-actions">
+        {% if car.status == "active" and car.owner.phone %}
+          <a class="btn btn-wa" target="_blank" rel="noopener"
+             href="https://wa.me/852{{ car.owner.phone | phone_digits }}?text={{ ('你好，我想查詢「' ~ car.title ~ '」（EdCar #' ~ car.id ~ '）') | urlencode }}">
+            WhatsApp 聯絡賣家
+          </a>
+        {% endif %}
+
+        {% if user %}
+          <form method="post" action="/favorites/{{ car.id }}">
+            <input type="hidden" name="next" value="{{ request.url.path }}">
+            <button class="btn btn-ghost" type="submit">
+              {% if favorited %}♥ 已收藏{% else %}♡ 加入收藏{% endif %}
+            </button>
+          </form>
+        {% else %}
+          <a class="btn btn-ghost" href="/login?next={{ request.url.path | urlencode }}">登入後收藏</a>
+        {% endif %}
+      </div>
+
+      <div class="seller-card">
+        <p class="seller-label">賣家</p>
+        <p class="seller-name">{{ car.owner.name }}</p>
+        <p class="muted small">刊登日期 {{ car.created_at.strftime("%Y-%m-%d") }} · 瀏覽 {{ car.views }} 次</p>
+        {% if car.owner.phone %}<p class="muted small">電話 {{ car.owner.phone }}</p>{% endif %}
+      </div>
+
+      {% if is_owner or is_admin %}
+      <div class="owner-actions">
+        <a class="btn btn-ghost btn-sm" href="/my/{{ car.id }}/edit">編輯</a>
+        {% if car.status != "sold" %}
+        <form method="post" action="/my/{{ car.id }}/sold">
+          <button class="btn btn-ghost btn-sm" type="submit">標記已售</button>
+        </form>
+        {% endif %}
+        <form method="post" action="/my/{{ car.id }}/delete" data-confirm="確定刪除這個刊登？此操作不能復原。">
+          <button class="btn btn-danger btn-sm" type="submit">刪除</button>
+        </form>
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+
+  <section class="panel">
+    <h2>車輛描述</h2>
+    <p class="description-text">{{ car.description }}</p>
+  </section>
+
+  {% if related %}
+  <section class="section">
+    <div class="section-head">
+      <h2>同品牌車輛</h2>
+      <a class="link-more" href="/cars?brand={{ car.brand | urlencode }}">睇更多 →</a>
+    </div>
+    <div class="car-grid">
+      {% for item in related %}{{ car_card(item) }}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "partials/car_card.html" import car_card %}
+{% block title %}我的收藏 ─ {{ settings.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-head">
+    <div>
+      <h1>我的收藏</h1>
+      <p class="muted">共 {{ cars | length }} 部車輛</p>
+    </div>
+    <a class="btn btn-ghost" href="/cars">繼續搵車</a>
+  </div>
+
+  {% if cars %}
+  <div class="car-grid">
+    {% for car in cars %}
+    <div class="favorite-item">
+      {{ car_card(car) }}
+      <form method="post" action="/favorites/{{ car.id }}" class="favorite-remove">
+        <input type="hidden" name="next" value="/favorites">
+        <button class="btn btn-ghost btn-sm" type="submit">移除收藏</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>你仲未收藏任何車輛。</p>
+    <a class="btn btn-primary" href="/cars">去搵車</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

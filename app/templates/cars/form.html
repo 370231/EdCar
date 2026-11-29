@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}{{ "編輯刊登" if car else "放盤賣車" }} ─ {{ settings.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container page narrow">
+  <div class="page-head">
+    <div>
+      <h1>{{ "編輯刊登" if car else "放盤賣車" }}</h1>
+      <p class="muted">
+        {% if car %}修改後會重新進入待審核狀態。{% else %}填寫車輛資料，管理員審核後便會公開。{% endif %}
+      </p>
+    </div>
+  </div>
+
+  {% if errors %}
+  <div class="alert alert-error">
+    <ul>
+      {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form class="card form-card" method="post" enctype="multipart/form-data"
+        action="{{ '/my/' ~ car.id ~ '/edit' if car else '/sell' }}">
+    <div class="form-grid">
+      <label class="span-2">
+        <span>標題</span>
+        <input type="text" name="title" value="{{ values.title }}" maxlength="80" required
+               placeholder="例如：Toyota Alphard 2.5 七座豪華版">
+      </label>
+
+      <label>
+        <span>品牌</span>
+        <select name="brand" required>
+          <option value="">請選擇</option>
+          {% for b in brands %}
+            <option value="{{ b }}" {% if values.brand == b %}selected{% endif %}>{{ b }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        <span>車型</span>
+        <input type="text" name="model" value="{{ values.model }}" maxlength="60" required placeholder="例如：Alphard 2.5">
+      </label>
+
+      <label>
+        <span>年份</span>
+        <input type="number" name="year" value="{{ values.year }}" min="1980" max="2027" required placeholder="2019">
+      </label>
+
+      <label>
+        <span>價錢 (HK$)</span>
+        <input type="number" name="price" value="{{ values.price }}" min="1000" max="10000000" step="1000" required placeholder="200000">
+      </label>
+
+      <label>
+        <span>里數 (km)</span>
+        <input type="number" name="mileage" value="{{ values.mileage }}" min="0" max="2000000" step="1000" required placeholder="45000">
+      </label>
+
+      <label>
+        <span>排氣量 (cc)</span>
+        <input type="number" name="engine_cc" value="{{ values.engine_cc }}" min="0" max="10000" step="100" placeholder="電動車填 0">
+      </label>
+
+      <label>
+        <span>波箱</span>
+        <select name="transmission" required>
+          {% for t in transmissions %}
+            <option value="{{ t }}" {% if values.transmission == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        <span>車身類型</span>
+        <select name="body_type" required>
+          {% for t in body_types %}
+            <option value="{{ t }}" {% if values.body_type == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        <span>地區</span>
+        <select name="district" required>
+          <option value="">請選擇</option>
+          {% for d in districts %}
+            <option value="{{ d }}" {% if values.district == d %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label class="span-2">
+        <span>車輛描述</span>
+        <textarea name="description" rows="7" maxlength="4000" required
+                  placeholder="介紹車況、保養記錄、已更換零件、牌費到期日等。">{{ values.description }}</textarea>
+      </label>
+    </div>
+
+    {% if car and car.images %}
+    <fieldset class="existing-images">
+      <legend>現有圖片（勾選可刪除）</legend>
+      <div class="image-grid">
+        {% for img in car.images %}
+        <label class="image-item">
+          <img src="/uploads/{{ img.filename }}" alt="車輛圖片 {{ loop.index }}">
+          <span class="image-check"><input type="checkbox" name="delete_images" value="{{ img.id }}"> 刪除</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% endif %}
+
+    <label class="upload-label">
+      <span>新增圖片</span>
+      <input type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple>
+      <em>最多 {{ max_images }} 張，每張 5MB，支援 JPG / PNG / WebP。</em>
+    </label>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">{{ "儲存修改" if car else "提交刊登" }}</button>
+      <a class="btn btn-ghost" href="/my">取消</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

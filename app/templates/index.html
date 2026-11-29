@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "partials/car_card.html" import car_card %}
+{% block title %}{{ settings.app_name }} ─ 香港二手車買賣{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">香港二手車平台</p>
+      <h1>搵一部<br><span>啱你嘅二手好車</span></h1>
+      <p class="lead">{{ total_active }} 部真實放盤，直接 WhatsApp 聯絡車主，免佣金、免手續費。</p>
+      <form class="hero-search" method="get" action="/cars">
+        <input type="search" name="q" placeholder="搜尋品牌或車型，例如 Alphard、Model 3" aria-label="搜尋車輛">
+        <button class="btn btn-primary" type="submit">搵車</button>
+      </form>
+      <div class="hero-stats">
+        <div><strong>{{ total_active }}</strong><span>部售賣中</span></div>
+        <div><strong>{{ total_sold }}</strong><span>部已售出</span></div>
+        <div><strong>0%</strong><span>成交佣金</span></div>
+      </div>
+    </div>
+
+    {% if latest %}
+    <a class="hero-feature" href="/cars/{{ latest[0].id }}">
+      {% if latest[0].images %}
+        <img src="/uploads/{{ latest[0].images[0].filename }}" alt="{{ latest[0].title }}">
+      {% else %}
+        <div class="no-image">暫無圖片</div>
+      {% endif %}
+      <div class="hero-feature-body">
+        <span class="badge">最新放盤</span>
+        <h2>{{ latest[0].title }}</h2>
+        <p class="hero-feature-price">{{ latest[0].price | hkd }}</p>
+      </div>
+    </a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-head">
+    <h2>熱門品牌</h2>
+    <a href="/cars" class="link-more">睇全部車輛 →</a>
+  </div>
+  <div class="brand-chips">
+    {% for name, count in brand_rows %}
+      <a class="brand-chip" href="/cars?brand={{ name | urlencode }}">
+        <span>{{ name }}</span>
+        <em>{{ count }}</em>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-head">
+    <h2>最新放盤</h2>
+    <a href="/cars?sort=newest" class="link-more">更多 →</a>
+  </div>
+  {% if latest %}
+  <div class="car-grid">
+    {% for car in latest %}{{ car_card(car) }}{% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>暫時未有車輛放盤。</p>
+    <a class="btn btn-primary" href="/sell">成為第一位車主</a>
+  </div>
+  {% endif %}
+</section>
+
+<section class="container section">
+  <div class="steps">
+    <div class="step">
+      <span class="step-num">1</span>
+      <h3>搵到心水車</h3>
+      <p>用品牌、價錢、年份、地區篩選，快速比較不同盤源。</p>
+    </div>
+    <div class="step">
+      <span class="step-num">2</span>
+      <h3>WhatsApp 問車</h3>
+      <p>直接聯絡車主，約睇車、問保養記錄，中間人免佣金。</p>
+    </div>
+    <div class="step">
+      <span class="step-num">3</span>
+      <h3>安心成交</h3>
+      <p>睇車驗車後自行議價，買賣雙方直接完成交易。</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

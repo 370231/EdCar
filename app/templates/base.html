@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ settings.app_name }}{% endblock %}</title>
+  <meta name="description" content="EdCar 二手車 ─ 香港二手車買賣平台，直接聯絡車主，免佣金。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e11d2e'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='26' font-weight='bold' text-anchor='middle' fill='white'%3EEd%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" href="/">
+      <span class="logo-mark">Ed</span><span class="logo-text">Car</span>
+      <span class="logo-sub">二手車</span>
+    </a>
+
+    <nav class="main-nav" id="mainNav">
+      <a href="/cars">搵車</a>
+      {% if user %}
+        <a href="/favorites">我的收藏</a>
+        <a href="/sell">放盤</a>
+        <a href="/my">我的刊登</a>
+        {% if user.role == "admin" %}
+          <a href="/admin">管理後台</a>
+        {% endif %}
+      {% endif %}
+    </nav>
+
+    <div class="header-actions">
+      {% if user %}
+        <span class="user-chip" title="{{ user.email }}">{{ user.name }}</span>
+        <form method="post" action="/logout">
+          <button class="btn btn-ghost btn-sm" type="submit">登出</button>
+        </form>
+      {% else %}
+        <a class="btn btn-ghost btn-sm" href="/login">登入</a>
+        <a class="btn btn-primary btn-sm" href="/register">註冊</a>
+      {% endif %}
+    </div>
+
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="開啟選單" aria-expanded="false">☰</button>
+  </div>
+</header>
+
+{% if flash_messages %}
+<div class="container flash-stack">
+  {% for item in flash_messages %}
+  <div class="flash flash-{{ item.kind }}">{{ item.message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer-brand"><span class="logo-mark">Ed</span>Car 二手車</p>
+      <p class="muted">香港二手車買賣示範平台</p>
+    </div>
+    <div class="footer-links">
+      <a href="/cars">搵車</a>
+      <a href="/sell">放盤</a>
+      <a href="/login">登入</a>
+    </div>
+    <p class="muted small">所有車輛資料僅供示範用途，交易前請自行核實車況及文件。</p>
+  </div>
+</footer>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

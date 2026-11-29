@@ -1,0 +1,22 @@
+{% macro car_card(car) %}
+<a class="car-card" href="/cars/{{ car.id }}">
+  <div class="car-card-media">
+    {% if car.images %}
+      <img src="/uploads/{{ car.images[0].filename }}" alt="{{ car.title }}" loading="lazy">
+    {% else %}
+      <div class="no-image">暫無圖片</div>
+    {% endif %}
+    {% if car.status != "active" %}
+      <span class="badge badge-status">{{ STATUS_LABELS[car.status] }}</span>
+    {% else %}
+      <span class="badge">{{ car.body_type }}</span>
+    {% endif %}
+  </div>
+  <div class="car-card-body">
+    <h3>{{ car.title }}</h3>
+    <p class="car-meta">{{ car.year }} 年 · {{ car.mileage | comma }} km · {{ car.transmission }}</p>
+    <p class="car-price">{{ car.price | hkd }}</p>
+    <p class="car-loc">{{ car.district }} · {{ car.created_at.strftime("%m/%d") }}</p>
+  </div>
+</a>
+{% endmacro %}
