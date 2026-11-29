@@ -28,7 +28,7 @@ services:
         value: admin@edcar.local
       - key: ADMIN_PASSWORD
         generateValue: true
-    disks:
-      - name: edcar-images
-        mountPath: /var/data
-        sizeGB: 1
+    disk:
+      name: edcar-images
+      mountPath: /var/data
+      sizeGB: 1
