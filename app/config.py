@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     max_image_bytes: int = 5 * 1024 * 1024
     session_max_age: int = 60 * 60 * 24 * 14
     session_https_only: bool = False
+    seed_on_startup: bool = False
     page_size: int = 9
     admin_email: str = "admin@edcar.local"
     admin_password: str = "admin1234"

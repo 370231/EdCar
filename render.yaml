@@ -10,7 +10,6 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    preDeployCommand: python scripts/seed.py
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
@@ -24,11 +23,9 @@ services:
         generateValue: true
       - key: SESSION_HTTPS_ONLY
         value: true
+      - key: SEED_ON_STARTUP
+        value: true
       - key: ADMIN_EMAIL
         value: admin@edcar.local
       - key: ADMIN_PASSWORD
         generateValue: true
-    disk:
-      name: edcar-images
-      mountPath: /var/data
-      sizeGB: 1

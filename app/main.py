@@ -13,6 +13,7 @@ from .models import User
 from .routers import admin, auth, cars, favorites, pages
 from .security import Forbidden, LoginRequired, hash_password
 from .templating import render
+from scripts.seed import seed
 
 
 def ensure_admin() -> None:
@@ -37,6 +38,8 @@ async def lifespan(app: FastAPI):
     (BASE_DIR / "data").mkdir(parents=True, exist_ok=True)
     init_db()
     ensure_admin()
+    if settings.seed_on_startup:
+        seed()
     yield
 
 
